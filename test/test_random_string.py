@@ -10,7 +10,7 @@ class GeneratePasswordsTest(unittest.TestCase):
 
         self.assertEqual(len(passwords), 5)
         for password in passwords:
-            self.assertEqual(len(password), 20)
+            self.assertEqual(20, len(password))
             self.assertTrue(any(char in string.digits for char in password))
             self.assertTrue(any(char in string.ascii_uppercase for char in password))
             self.assertTrue(any(char in string.ascii_lowercase for char in password))
