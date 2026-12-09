@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 
+import secrets
 import string
 import sys
-from functools import reduce
-from random import choice, sample, choices
+from typing import Any, MutableSequence, Sequence, Iterable
 
 ALPHAMERICS = [string.digits, string.ascii_uppercase, string.ascii_lowercase]
 
@@ -30,16 +30,27 @@ def generate_passwords(length: int = 20, n: int = 10, additional_letters: str | 
     populations = (ALPHAMERICS + [additional_letters]) if additional_letters else ALPHAMERICS
 
     if length < len(populations):
-        raise Exception('Too short password length')
+        raise ValueError('Too short password length')
 
-    letters = reduce(lambda acc, p: acc + p, populations)
+    letters = ''.join(populations)
     return [passwd(length, populations, letters) for _ in range(n)]
 
 
 def passwd(length: int, populations: list[str], using_letters: str) -> str:
-    pickups = [choice(p) for p in populations]
-    tail_letters = choices(using_letters, k=length - len(populations))
-    return ''.join(sample(pickups + tail_letters, k=length))
+    pickups = [secrets.choice(p) for p in populations]
+    pickups.extend(choices(using_letters, length - len(pickups)))
+    shuffle(pickups)
+    return ''.join(pickups)
+
+
+def shuffle(sequence: MutableSequence[Any]) -> None:
+    for index in range(len(sequence) - 1, 0, -1):
+        other_index = secrets.randbelow(index + 1)
+        sequence[index], sequence[other_index] = sequence[other_index], sequence[index]
+
+
+def choices(population: Sequence[Any], k: int) -> Iterable[Any]:
+    return (secrets.choice(population) for _ in range(k))
 
 
 if __name__ == '__main__':
